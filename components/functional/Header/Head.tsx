@@ -1,9 +1,9 @@
 import Head from 'next/head'
 
-export const Header = () => (
+export const Header = ({ title }: { title?: string }) => (
   <>
     <Head>
-      <title>Fumiya Nakamura</title>
+      <title>{title ? `${title} | Fumiya Nakamura` : "Fumiya Nakamura"}</title>
       <link rel="icon" href="/favicon.ico" />
       <meta name="description" content="This is Fumiya Nakamura's portfolio site." />
 

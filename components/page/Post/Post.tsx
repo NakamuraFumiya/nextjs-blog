@@ -1,0 +1,99 @@
+import styled from "styled-components";
+import { Header } from "../../functional/Header/Head";
+import { Nav } from "../../ui/Nav/Nav";
+import { Post as PostData } from "../../../lib/posts";
+
+const Body = styled.div`
+  @media screen and (max-width: 767px) {
+    padding: 1rem 1.5rem 3.6rem;
+  }
+  @media screen and (min-width: 768px) {
+    padding: 2rem 5rem 10rem;
+    max-width: 48rem;
+  }
+  @media screen and (min-width: 1920px) {
+    padding: 2rem 20rem 10rem;
+    max-width: 68rem;
+  }
+`;
+
+const Title = styled.h1`
+  color: white;
+  letter-spacing: 0.14rem;
+  margin-top: 2rem;
+  margin-bottom: 0.5rem;
+  @media screen and (max-width: 767px) {
+    font-size: 1.4rem;
+  }
+  @media screen and (min-width: 768px) {
+    font-size: 1.8rem;
+  }
+`;
+
+const PostDate = styled.p`
+  color: #bbbbbb;
+  font-size: 0.95rem;
+  margin-bottom: 2.5rem;
+`;
+
+const Article = styled.article`
+  color: #dddddd;
+  line-height: 1.9;
+  font-weight: 300;
+  letter-spacing: 0.05rem;
+
+  h1,
+  h2,
+  h3 {
+    color: white;
+    letter-spacing: 0.1rem;
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+  }
+
+  a {
+    color: #bce2e8;
+  }
+
+  code {
+    background: rgba(0, 0, 0, 0.35);
+    border-radius: 4px;
+    padding: 0.15rem 0.4rem;
+    font-size: 0.9em;
+  }
+
+  pre {
+    background: rgba(0, 0, 0, 0.35);
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    overflow-x: auto;
+
+    code {
+      background: none;
+      padding: 0;
+    }
+  }
+
+  blockquote {
+    border-left: 3px solid #bbbbbb;
+    margin-left: 0;
+    padding-left: 1rem;
+    color: #bbbbbb;
+  }
+
+  img {
+    max-width: 100%;
+  }
+`;
+
+export const Post = ({ post }: { post: PostData }) => (
+  <>
+    <Header title={post.title} />
+    <Nav />
+    <Body>
+      <Title>{post.title}</Title>
+      <PostDate>{post.date}</PostDate>
+      <Article dangerouslySetInnerHTML={{ __html: post.contentHtml }} />
+    </Body>
+  </>
+);
