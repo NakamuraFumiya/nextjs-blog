@@ -1,6 +1,7 @@
 import styled from "styled-components";
 import { Header } from '../../functional/Header/Head';
 import { PageWithSideBar } from "../../ui/Layout/SideBar/PageWithSideBar";
+import { Nav } from "../../ui/Nav/Nav";
 import {ArrangeWords} from "../../functional/Text/ArrangeWords";
 
 const Body = styled.div`
@@ -142,7 +143,8 @@ export const Top = () => {
 
   return (
     <>
-      <Header />
+      <Header title={"about"} />
+      <Nav />
       <Body>
         <PageWithSideBar />
         <br />
