@@ -46,6 +46,14 @@ export const getSortedPostsMeta = (): PostMeta[] =>
     .map(readPostMeta)
     .sort((a, b) => (a.date < b.date ? 1 : -1));
 
+export const getAllTags = (): string[] =>
+  Array.from(
+    new Set(listPostFileNames().flatMap((fileName) => readPostMeta(fileName).tags))
+  ).sort();
+
+export const getPostsMetaByTag = (tag: string): PostMeta[] =>
+  getSortedPostsMeta().filter((post) => post.tags.includes(tag));
+
 export const getAllPostIds = (): string[] =>
   listPostFileNames().map((fileName) => fileName.replace(/\.md$/, ""));
 

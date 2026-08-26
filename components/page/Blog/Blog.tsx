@@ -2,6 +2,7 @@ import Link from "next/link";
 import styled from "styled-components";
 import { Header } from "../../functional/Header/Head";
 import { Nav } from "../../ui/Nav/Nav";
+import { TagLink } from "../../ui/Tag/TagLink";
 import { PostMeta } from "../../../lib/posts";
 
 const Body = styled.div`
@@ -57,6 +58,25 @@ const PostLink = styled(Link)`
   }
 `;
 
+const Heading = styled.h1`
+  color: white;
+  letter-spacing: 0.14rem;
+  margin-top: 1.5rem;
+  margin-bottom: 0;
+  @media screen and (max-width: 767px) {
+    font-size: 1.4rem;
+  }
+  @media screen and (min-width: 768px) {
+    font-size: 1.8rem;
+  }
+`;
+
+const Tags = styled.span`
+  display: flex;
+  column-gap: 0.6rem;
+  align-items: baseline;
+`;
+
 const groupByYear = (posts: PostMeta[]): [string, PostMeta[]][] => {
   const grouped = new Map<string, PostMeta[]>();
   posts.forEach((post) => {
@@ -66,11 +86,18 @@ const groupByYear = (posts: PostMeta[]): [string, PostMeta[]][] => {
   return Array.from(grouped.entries());
 };
 
-export const Blog = ({ posts }: { posts: PostMeta[] }) => (
+export const Blog = ({
+  posts,
+  heading,
+}: {
+  posts: PostMeta[];
+  heading?: string;
+}) => (
   <>
-    <Header />
+    <Header title={heading} />
     <Nav />
     <Body>
+      {heading && <Heading>{heading}</Heading>}
       {groupByYear(posts).map(([year, postsInYear]) => (
         <section key={year}>
           <Year>{year}</Year>
@@ -79,6 +106,11 @@ export const Blog = ({ posts }: { posts: PostMeta[] }) => (
               <PostRow key={post.id}>
                 <PostDate>{post.date}</PostDate>
                 <PostLink href={`/posts/${post.id}`}>{post.title}</PostLink>
+                <Tags>
+                  {post.tags.map((tag) => (
+                    <TagLink key={tag} tag={tag} />
+                  ))}
+                </Tags>
               </PostRow>
             ))}
           </PostList>

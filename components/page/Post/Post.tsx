@@ -1,6 +1,7 @@
 import styled from "styled-components";
 import { Header } from "../../functional/Header/Head";
 import { Nav } from "../../ui/Nav/Nav";
+import { TagLink } from "../../ui/Tag/TagLink";
 import { Post as PostData } from "../../../lib/posts";
 
 const Body = styled.div`
@@ -30,10 +31,16 @@ const Title = styled.h1`
   }
 `;
 
-const PostDate = styled.p`
+const PostMetaRow = styled.div`
+  display: flex;
+  column-gap: 1rem;
+  align-items: baseline;
+  margin-bottom: 2.5rem;
+`;
+
+const PostDate = styled.span`
   color: #bbbbbb;
   font-size: 0.95rem;
-  margin-bottom: 2.5rem;
 `;
 
 const Article = styled.article`
@@ -92,7 +99,12 @@ export const Post = ({ post }: { post: PostData }) => (
     <Nav />
     <Body>
       <Title>{post.title}</Title>
-      <PostDate>{post.date}</PostDate>
+      <PostMetaRow>
+        <PostDate>{post.date}</PostDate>
+        {post.tags.map((tag) => (
+          <TagLink key={tag} tag={tag} />
+        ))}
+      </PostMetaRow>
       <Article dangerouslySetInnerHTML={{ __html: post.contentHtml }} />
     </Body>
   </>
