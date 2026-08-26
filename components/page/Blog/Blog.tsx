@@ -37,6 +37,7 @@ const PostList = styled.ul`
 
 const PostRow = styled.li`
   display: flex;
+  align-items: baseline;
   column-gap: 1.5rem;
   line-height: 2.2;
   list-style: none;
