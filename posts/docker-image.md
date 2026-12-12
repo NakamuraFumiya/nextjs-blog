@@ -161,6 +161,15 @@ Docker は1行ごとにレイヤーを作ってキャッシュします。ある
 
 ```mermaid
 flowchart TB
+  subgraph bad["COPY . . を先に書いた場合"]
+    direction TB
+    b1["FROM golang ✅ キャッシュ"]
+    b2["WORKDIR ✅ キャッシュ"]
+    b3["COPY . . 🔁 再実行"]
+    b4["RUN go mod download 🔁 再実行（重い）"]
+    b5["RUN go build 🔁 再実行"]
+    b1 --> b2 --> b3 --> b4 --> b5
+  end
   subgraph good["今の順番"]
     direction TB
     g1["FROM golang ✅ キャッシュ"]
@@ -170,15 +179,6 @@ flowchart TB
     g5["COPY . . 🔁 再実行"]
     g6["RUN go build 🔁 再実行"]
     g1 --> g2 --> g3 --> g4 --> g5 --> g6
-  end
-  subgraph bad["COPY . . を先に書いた場合"]
-    direction TB
-    b1["FROM golang ✅ キャッシュ"]
-    b2["WORKDIR ✅ キャッシュ"]
-    b3["COPY . . 🔁 再実行"]
-    b4["RUN go mod download 🔁 再実行（重い）"]
-    b5["RUN go build 🔁 再実行"]
-    b1 --> b2 --> b3 --> b4 --> b5
   end
 ```
 
@@ -235,7 +235,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 ここまでに出てきたものを、流れに沿って並べるとこうなります。
 
 ```mermaid
-flowchart LR
+flowchart TB
   A["Dockerfile<br/>作り方のレシピ"] -- "docker build" --> B["image<br/>成果物"]
   B -- "docker push" --> C["registry<br/>ECR / GCR / Docker Hub"]
   C -- "pull（kubelet）" --> D["ノード"]

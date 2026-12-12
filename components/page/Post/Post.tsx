@@ -120,6 +120,13 @@ const Article = styled.article`
     margin: 1.5rem 0;
     text-align: center;
   }
+
+  @media screen and (min-width: 768px) {
+    .mermaid svg {
+      max-width: 100%;
+      height: auto;
+    }
+  }
 `;
 
 export const Post = ({ post }: { post: PostData }) => {
@@ -139,7 +146,12 @@ export const Post = ({ post }: { post: PostData }) => {
       code.parentElement.replaceWith(container);
       return container;
     });
-    import("mermaid").then(({ default: mermaid }) => {
+    Promise.all([
+      import("mermaid"),
+      // mermaid は d3 経由でしか d3-transition を読まず、webpack がそれを不要と判断して外すため、
+      // 図の上にマウスを乗せると mermaid 内部で transition が無いというエラーになる
+      import("d3-transition"),
+    ]).then(([{ default: mermaid }]) => {
       mermaid.initialize({
         startOnLoad: false,
         theme: "dark",

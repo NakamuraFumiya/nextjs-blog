@@ -9,6 +9,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "d3-transition": "^3.0.1",
     "gray-matter": "^4.0.3",
     "mermaid": "^10.9.8",
     "next": "13.1.1",
