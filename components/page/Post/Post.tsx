@@ -5,6 +5,18 @@ import { Nav } from "../../ui/Nav/Nav";
 import { TagLink } from "../../ui/Tag/TagLink";
 import { Post as PostData } from "../../../lib/posts";
 
+const figureColors = {
+  panel: "#1e1e2e",
+  cluster: "#181825",
+  clusterBorder: "#45475a",
+  nestedCluster: "#11111b",
+  nestedClusterBorder: "#585b70",
+  node: "#313244",
+  nodeBorder: "#b4befe",
+  text: "#cdd6f4",
+  line: "#a6adc8",
+};
+
 const Body = styled.div`
   @media screen and (max-width: 767px) {
     padding: 1rem 1.5rem 3.6rem;
@@ -118,6 +130,15 @@ const Article = styled.article`
   .mermaid {
     margin: 1.5rem 0;
     text-align: center;
+    background: ${figureColors.panel};
+    border-radius: 8px;
+    @media screen and (max-width: 767px) {
+      /* 左右を詰めているのは、390px 幅で一番横に広い図でも文字が 11px を下回らないようにするため */
+      padding: 1rem 0.375rem;
+    }
+    @media screen and (min-width: 768px) {
+      padding: 1.5rem;
+    }
   }
 `;
 
@@ -146,8 +167,28 @@ export const Post = ({ post }: { post: PostData }) => {
     ]).then(([{ default: mermaid }]) => {
       mermaid.initialize({
         startOnLoad: false,
-        theme: "dark",
-        flowchart: { subGraphTitleMargin: { top: 8, bottom: 8 } },
+        theme: "base",
+        themeVariables: {
+          background: figureColors.panel,
+          mainBkg: figureColors.node,
+          nodeBorder: figureColors.nodeBorder,
+          nodeTextColor: figureColors.text,
+          textColor: figureColors.text,
+          titleColor: figureColors.text,
+          clusterBkg: figureColors.cluster,
+          clusterBorder: figureColors.clusterBorder,
+          lineColor: figureColors.line,
+          arrowheadColor: figureColors.line,
+          edgeLabelBackground: figureColors.panel,
+        },
+        themeCSS: `
+          .root .root .root .cluster rect { fill: ${figureColors.nestedCluster}; stroke: ${figureColors.nestedClusterBorder}; }
+          .root .root .root .root .cluster rect { fill: ${figureColors.cluster}; }
+        `,
+        flowchart: {
+          diagramPadding: 2,
+          subGraphTitleMargin: { top: 8, bottom: 8 },
+        },
       });
       mermaid.run({ nodes });
     });
