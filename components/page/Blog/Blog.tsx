@@ -18,7 +18,7 @@ const Body = styled.div`
 `;
 
 const Year = styled.h2`
-  color: white;
+  color: var(--ctp-text);
   letter-spacing: 0.14rem;
   margin-top: 2.5rem;
   margin-bottom: 1rem;
@@ -44,23 +44,23 @@ const PostRow = styled.li`
 `;
 
 const PostDate = styled.span`
-  color: #bbbbbb;
+  color: var(--ctp-subtext1);
   flex-shrink: 0;
   font-size: 0.95rem;
 `;
 
 const PostLink = styled(Link)`
-  color: #dddddd;
+  color: var(--ctp-text);
   text-decoration: none;
   letter-spacing: 0.05rem;
   &:hover {
-    color: #bce2e8;
+    color: var(--ctp-mauve);
     transition: 0.4s;
   }
 `;
 
 const Heading = styled.h1`
-  color: white;
+  color: var(--ctp-text);
   letter-spacing: 0.14rem;
   margin-top: 1.5rem;
   margin-bottom: 0;

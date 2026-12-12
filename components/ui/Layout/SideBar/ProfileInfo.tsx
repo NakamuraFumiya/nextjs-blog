@@ -4,7 +4,7 @@ import styled from "styled-components";
 import {IconImage} from "../../Icon/IconImage";
 
 const ProfileName = styled.p`
-  color: white;
+  color: var(--ctp-text);
   font-weight: bold;
   margin-top: 1rem;
   margin-bottom: 1rem;
@@ -22,7 +22,7 @@ const ProfileName = styled.p`
 `;
 
 const ProfileDescription = styled.p`
-  color: white;
+  color: var(--ctp-text);
   line-height: 0.6rem;
   letter-spacing: 0.13rem;
   @media screen and (max-width: 767px) {
@@ -54,6 +54,8 @@ const IconParent = styled.div`
 `;
 
 const IconHover = styled.div`
+/* アイコン画像は暗い背景向けの明るいグレーで、明るい背景では見えないため暗くする */
+filter: brightness(0.45);
 &:hover {
   opacity: 0.5;
   transition: 0.4s;
