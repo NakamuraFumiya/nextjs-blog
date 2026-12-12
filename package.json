@@ -9,12 +9,18 @@
     "start": "next start"
   },
   "dependencies": {
+    "d3-transition": "^3.0.1",
     "gray-matter": "^4.0.3",
+    "mermaid": "^10.9.8",
     "next": "13.1.1",
     "react": "18.2.0",
     "react-dom": "18.2.0",
+    "rehype-sanitize": "^6",
+    "rehype-stringify": "^10",
     "remark": "^15.0.1",
-    "remark-html": "^16.0.1",
+    "remark-gfm": "^4.0.0",
+    "remark-rehype": "^11",
+    "shiki": "^4.6.1",
     "styled-components": "^5.3.6"
   },
   "devDependencies": {

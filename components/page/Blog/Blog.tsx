@@ -18,7 +18,7 @@ const Body = styled.div`
 `;
 
 const Year = styled.h2`
-  color: white;
+  color: var(--ctp-text);
   letter-spacing: 0.14rem;
   margin-top: 2.5rem;
   margin-bottom: 1rem;
@@ -41,26 +41,35 @@ const PostRow = styled.li`
   column-gap: 1.5rem;
   line-height: 2.2;
   list-style: none;
+  @media screen and (max-width: 767px) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    margin-bottom: 0.75rem;
+  }
 `;
 
 const PostDate = styled.span`
-  color: #bbbbbb;
+  color: var(--ctp-subtext1);
   flex-shrink: 0;
   font-size: 0.95rem;
 `;
 
 const PostLink = styled(Link)`
-  color: #dddddd;
+  color: var(--ctp-text);
   text-decoration: none;
   letter-spacing: 0.05rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   &:hover {
-    color: #bce2e8;
+    color: var(--ctp-mauve);
     transition: 0.4s;
   }
 `;
 
 const Heading = styled.h1`
-  color: white;
+  color: var(--ctp-text);
   letter-spacing: 0.14rem;
   margin-top: 1.5rem;
   margin-bottom: 0;
@@ -76,6 +85,12 @@ const Tags = styled.span`
   display: flex;
   column-gap: 0.6rem;
   align-items: baseline;
+  flex-shrink: 0;
+  @media screen and (max-width: 767px) {
+    grid-column: 2;
+    flex-wrap: wrap;
+    line-height: 1.4;
+  }
 `;
 
 const groupByYear = (posts: PostMeta[]): [string, PostMeta[]][] => {
@@ -106,7 +121,9 @@ export const Blog = ({
             {postsInYear.map((post) => (
               <PostRow key={post.id}>
                 <PostDate>{post.date}</PostDate>
-                <PostLink href={`/posts/${post.id}`}>{post.title}</PostLink>
+                <PostLink href={`/posts/${post.id}`} title={post.title}>
+                  {post.title}
+                </PostLink>
                 <Tags>
                   {post.tags.map((tag) => (
                     <TagLink key={tag} tag={tag} />

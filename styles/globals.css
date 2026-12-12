@@ -1,14 +1,21 @@
 html {
+  --ctp-base: #eff1f5;
+  --ctp-mantle: #e6e9ef;
+  --ctp-crust: #dce0e8;
+  --ctp-surface1: #bcc0cc;
+  --ctp-surface2: #acb0be;
+  --ctp-overlay0: #9ca0b0;
+  --ctp-subtext0: #6c6f85;
+  --ctp-subtext1: #5c5f77;
+  --ctp-text: #4c4f69;
+  --ctp-lavender: #7287fd;
+  --ctp-mauve: #8839ef;
   font-size: 16px;
 }
 body {
   padding: 0;
   margin: 0;
   font-family: "Mukta Mahee";
-  /* background: #1a1e2e; */
-  /* 本文が画面より短いページでは body の高さ分でグラデーションが
-     繰り返されて段々に見えるため、最低でも画面いっぱいまで伸ばして
-     繰り返しを止める */
-  background: linear-gradient(#9761a9, #4a4f9c) no-repeat;
+  background: var(--ctp-base);
   min-height: 100vh;
 }
