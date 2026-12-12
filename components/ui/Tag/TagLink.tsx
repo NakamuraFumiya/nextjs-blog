@@ -2,12 +2,12 @@ import Link from "next/link";
 import styled from "styled-components";
 
 const TagAnchor = styled(Link)`
-  color: #bbbbbb;
+  color: var(--ctp-subtext1);
   text-decoration: none;
   font-size: 0.85rem;
   letter-spacing: 0.05rem;
   &:hover {
-    color: #bce2e8;
+    color: var(--ctp-mauve);
     transition: 0.4s;
   }
 `;

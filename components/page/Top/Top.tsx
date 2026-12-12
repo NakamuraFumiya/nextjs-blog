@@ -11,7 +11,7 @@ const Body = styled.div`
 `;
 
 const H1 = styled.h1`
-  color: white;
+  color: var(--ctp-text);
   letter-spacing: 0.14rem;
   @media screen and (max-width: 767px) {
     margin-top: 1.2rem;
@@ -31,7 +31,7 @@ const H1 = styled.h1`
 `;
 
 const H2 = styled.h2`
-  color: #BBBBBB;
+  color: var(--ctp-subtext1);
   font-weight: normal;
   @media screen and (max-width: 767px) {
     margin-left: 2.5rem;
@@ -53,7 +53,7 @@ const H2 = styled.h2`
 `;
 
 const H3 = styled.h3`
-  color: #BBBBBB;
+  color: var(--ctp-subtext1);
   font-weight: normal;
   @media screen and (max-width: 767px) {
     margin-left: 3.65rem;
@@ -75,7 +75,7 @@ const H3 = styled.h3`
 `;
 
 const P = styled.p`
-  color: #DDDDDD;
+  color: var(--ctp-text);
   line-height: 1.8;
   font-weight: 300;
 
@@ -109,7 +109,7 @@ const BodySpan = styled.div`
 `;
 
 const LightBlueLink = styled.a`
-  color: #bce2e8;
+  color: var(--ctp-mauve);
 `
 
 export const Top = () => {

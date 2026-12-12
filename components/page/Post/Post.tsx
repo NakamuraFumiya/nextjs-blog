@@ -20,7 +20,7 @@ const Body = styled.div`
 `;
 
 const Title = styled.h1`
-  color: white;
+  color: var(--ctp-text);
   letter-spacing: 0.14rem;
   margin-top: 2rem;
   margin-bottom: 0.5rem;
@@ -40,12 +40,12 @@ const PostMetaRow = styled.div`
 `;
 
 const PostDate = styled.span`
-  color: #bbbbbb;
+  color: var(--ctp-subtext1);
   font-size: 0.95rem;
 `;
 
 const Article = styled.article`
-  color: #dddddd;
+  color: var(--ctp-text);
   line-height: 1.9;
   font-weight: 300;
   letter-spacing: 0.05rem;
@@ -53,25 +53,25 @@ const Article = styled.article`
   h1,
   h2,
   h3 {
-    color: white;
+    color: var(--ctp-text);
     letter-spacing: 0.1rem;
     margin-top: 2.5rem;
     margin-bottom: 1rem;
   }
 
   a {
-    color: #bce2e8;
+    color: var(--ctp-mauve);
   }
 
   code {
-    background: rgba(0, 0, 0, 0.35);
+    background: var(--ctp-crust);
     border-radius: 4px;
     padding: 0.15rem 0.4rem;
     font-size: 0.9em;
   }
 
   pre {
-    background: rgba(0, 0, 0, 0.35);
+    background: var(--ctp-mantle);
     border-radius: 8px;
     padding: 1rem 1.2rem;
     overflow-x: auto;
@@ -83,10 +83,10 @@ const Article = styled.article`
   }
 
   blockquote {
-    border-left: 3px solid #bbbbbb;
+    border-left: 3px solid var(--ctp-overlay0);
     margin-left: 0;
     padding-left: 1rem;
-    color: #bbbbbb;
+    color: var(--ctp-subtext1);
   }
 
   img {
@@ -102,16 +102,16 @@ const Article = styled.article`
 
   th,
   td {
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    border: 1px solid var(--ctp-surface1);
     padding: 0.5rem 0.9rem;
     text-align: left;
     vertical-align: top;
   }
 
   th {
-    color: white;
+    color: var(--ctp-text);
     font-weight: 500;
-    background: rgba(0, 0, 0, 0.35);
+    background: var(--ctp-mantle);
     white-space: nowrap;
   }
 
@@ -144,9 +144,31 @@ export const Post = ({ post }: { post: PostData }) => {
       // 図の上にマウスを乗せると mermaid 内部で transition が無いというエラーになる
       import("d3-transition"),
     ]).then(([{ default: mermaid }]) => {
+      const rootStyle = getComputedStyle(document.documentElement);
+      const ctp = (name: string) =>
+        rootStyle.getPropertyValue(`--ctp-${name}`).trim();
       mermaid.initialize({
         startOnLoad: false,
-        theme: "dark",
+        theme: "base",
+        themeVariables: {
+          background: ctp("base"),
+          mainBkg: ctp("base"),
+          nodeBorder: ctp("lavender"),
+          nodeTextColor: ctp("text"),
+          textColor: ctp("text"),
+          titleColor: ctp("text"),
+          clusterBkg: ctp("mantle"),
+          clusterBorder: ctp("surface1"),
+          lineColor: ctp("subtext0"),
+          arrowheadColor: ctp("subtext0"),
+          edgeLabelBackground: ctp("base"),
+        },
+        themeCSS: `
+          .root .root .root .cluster rect { fill: ${ctp(
+            "crust"
+          )}; stroke: ${ctp("surface2")}; }
+          .root .root .root .root .cluster rect { fill: ${ctp("mantle")}; }
+        `,
         flowchart: { subGraphTitleMargin: { top: 8, bottom: 8 } },
       });
       mermaid.run({ nodes });

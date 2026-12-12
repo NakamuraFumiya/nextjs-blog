@@ -16,7 +16,7 @@ const NavWrapper = styled.nav`
 `;
 
 const NavLink = styled(Link)`
-  color: white;
+  color: var(--ctp-text);
   text-decoration: none;
   letter-spacing: 0.14rem;
   font-size: 1rem;
