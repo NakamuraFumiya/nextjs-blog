@@ -11,7 +11,7 @@ import type { Element, Root, RootContent } from "hast";
 
 const postsDirectory = path.join(process.cwd(), "posts");
 
-const codeTheme = "catppuccin-mocha";
+const codeTheme = "catppuccin-latte";
 
 const highlightLanguageOf = (node: RootContent): string | undefined => {
   if (node.type !== "element" || node.tagName !== "pre") return undefined;

@@ -71,7 +71,8 @@ const Article = styled.article`
   }
 
   pre {
-    background: var(--ctp-mantle);
+    background: var(--ctp-base);
+    border: 1px solid var(--ctp-surface1);
     border-radius: 8px;
     padding: 1rem 1.2rem;
     overflow-x: auto;
