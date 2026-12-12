@@ -205,10 +205,14 @@ flowchart TB
 パスを直接触らなくても、コマンドで確認や削除ができます。
 
 ```bash
-docker system df          # イメージ・コンテナ・ビルドキャッシュの使用量
-docker buildx du          # ビルドキャッシュの内訳
-docker builder prune      # ビルドキャッシュを削除
-docker info | grep -i "root dir"   # data-root の場所
+# イメージ・コンテナ・ビルドキャッシュの使用量
+docker system df
+# ビルドキャッシュの内訳
+docker buildx du
+# ビルドキャッシュを削除
+docker builder prune
+# data-root の場所
+docker info | grep -i "root dir"
 ```
 
 ### キャッシュマウント

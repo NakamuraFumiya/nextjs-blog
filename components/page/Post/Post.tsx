@@ -24,11 +24,10 @@ const Title = styled.h1`
   letter-spacing: 0.14rem;
   margin-top: 2rem;
   margin-bottom: 0.5rem;
-  @media screen and (max-width: 767px) {
-    font-size: 1.4rem;
-  }
-  @media screen and (min-width: 768px) {
-    font-size: 1.8rem;
+  font-size: 1.5rem;
+  line-height: 1.5;
+  @media screen and (min-width: 769px) {
+    font-size: 2.0625rem;
   }
 `;
 
@@ -57,6 +56,36 @@ const Article = styled.article`
     letter-spacing: 0.1rem;
     margin-top: 2.5rem;
     margin-bottom: 1rem;
+    line-height: 1.5;
+  }
+
+  h1 {
+    font-size: 1.7em;
+  }
+
+  h2 {
+    font-size: 1.5em;
+  }
+
+  h3 {
+    font-size: 1.3em;
+  }
+
+  @media screen and (max-width: 576px) {
+    h1 {
+      font-size: 1.6em;
+    }
+    h2 {
+      font-size: 1.4em;
+    }
+    h3 {
+      font-size: 1.2em;
+    }
+  }
+
+  ul,
+  ol {
+    line-height: 1.7;
   }
 
   a {
@@ -67,7 +96,11 @@ const Article = styled.article`
     background: var(--ctp-crust);
     border-radius: 4px;
     padding: 0.15rem 0.4rem;
-    font-size: 0.9em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas,
+      "Liberation Mono", monospace;
+    font-size: 0.85em;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
   }
 
   pre {
@@ -75,11 +108,23 @@ const Article = styled.article`
     border: 1px solid var(--ctp-surface1);
     border-radius: 8px;
     padding: 1rem 1.2rem;
-    overflow-x: auto;
+    white-space: pre-wrap;
+    /* 単語の切れ目で折り返すと「RUN --」の直後で改行され、オプションが行頭に来て読みにくい */
+    word-break: break-all;
 
     code {
       background: none;
       padding: 0;
+      font-size: 0.9em;
+      @media screen and (max-width: 576px) {
+        font-size: 0.85em;
+      }
+    }
+
+    /* shiki のテーマはコメント等をイタリックにするが、日本語の斜体は読みにくい。
+       インライン style で付くため !important でしか打ち消せない */
+    span {
+      font-style: normal !important;
     }
   }
 
@@ -88,6 +133,7 @@ const Article = styled.article`
     margin-left: 0;
     padding-left: 1rem;
     color: var(--ctp-subtext1);
+    font-size: 0.97em;
   }
 
   img {
@@ -95,10 +141,10 @@ const Article = styled.article`
   }
 
   table {
-    display: block;
-    overflow-x: auto;
     border-collapse: collapse;
     margin: 1.5rem 0;
+    font-size: 0.95em;
+    line-height: 1.5;
   }
 
   th,
@@ -107,13 +153,20 @@ const Article = styled.article`
     padding: 0.5rem 0.9rem;
     text-align: left;
     vertical-align: top;
+    @media screen and (max-width: 767px) {
+      padding: 0.4rem 0.6rem;
+    }
+  }
+
+  th:first-child,
+  td:first-child {
+    min-width: 5em;
   }
 
   th {
     color: var(--ctp-text);
     font-weight: 500;
     background: var(--ctp-mantle);
-    white-space: nowrap;
   }
 
   .mermaid {
