@@ -34,42 +34,17 @@ CMD ["/app"]
 
 この Dockerfile をビルドすると、次のような image ができます。
 
-```mermaid
-flowchart TB
-  subgraph layers["レイヤー（読み取り専用）"]
-    direction TB
-    l3["COPY config.yaml<br/>→ /etc/app/config.yaml"]
-    l2["COPY app → /app"]
-    l1["FROM distroless/static<br/>→ OSの最小ファイル群"]
-    l3 --- l2 --- l1
-  end
-  subgraph meta["メタデータ（レイヤーにならない）"]
-    direction TB
-    m1["ENV<br/>PORT=8080"]
-    m2["EXPOSE<br/>8080"]
-    m3["CMD<br/>[&quot;/app&quot;]"]
-  end
-  layers ~~~ meta
-```
+![Dockerfile の FROM と2つの COPY が、下から順に積み重なったレイヤーになる。ENV・EXPOSE・CMD はレイヤーにならず、メタデータとして記録される](/images/posts/docker-image/layers-and-metadata.svg)
 
-`COPY` や `RUN` のようにファイルを変更する命令は、レイヤーを1枚積みます。`ENV`・`EXPOSE`・`CMD` はレイヤーを作らず、メタデータとして記録されます。上のレイヤーが持っているのは、下のレイヤーとの差分だけです。
+`COPY` や `RUN` のようにファイルを変更する命令は、レイヤーを1枚積みます。`ENV`・`EXPOSE`・`CMD` はレイヤーを作らず、メタデータとして記録されます。[^layers]上のレイヤーが持っているのは、下のレイヤーとの差分だけです。[^storage]
 
 ## image はクラス、container はインスタンス
 
-image そのものが書き換わることはありません。`docker run` すると、読み取り専用のレイヤーの上に書き込み可能なレイヤーが1枚載り、それがコンテナになります。
+image そのものが書き換わることはありません。`docker run` すると、読み取り専用のレイヤーの上に書き込み可能なレイヤーが1枚載り、それがコンテナになります。[^layers]
 
-```mermaid
-flowchart TB
-  c1["container 1<br/>書き込み可能<br/>レイヤー"]
-  c2["container 2<br/>書き込み可能<br/>レイヤー"]
-  c3["container 3<br/>書き込み可能<br/>レイヤー"]
-  img["image（読み取り専用レイヤー群）"]
-  c1 --> img
-  c2 --> img
-  c3 --> img
-```
+![3つのコンテナがそれぞれ書き込み可能レイヤーを1枚ずつ持ち、その下にある image の読み取り専用レイヤーを共有している](/images/posts/docker-image/image-and-containers.svg)
 
-同じ image からコンテナをいくつ起動しても、下のレイヤーは共有されます。増えるのは薄い書き込みレイヤーだけです。
+同じ image からコンテナをいくつ起動しても、下のレイヤーは共有されます。[^storage]増えるのは薄い書き込みレイヤーだけです。
 
 | 観点 | image | container |
 | --- | --- | --- |
@@ -84,20 +59,7 @@ flowchart TB
 
 Docker image は、バイナリと、それを動かす環境をまとめて持っています。だから、どこの Docker や Kubernetes に持っていっても同じように動きます。
 
-```mermaid
-flowchart LR
-  subgraph gb["go build の成果物"]
-    b1["app（バイナリ）"]
-  end
-  subgraph db["docker build の成果物（image）"]
-    direction TB
-    d4["メタデータ：CMD / ENV / EXPOSE"]
-    d3["設定ファイル"]
-    d2["app（バイナリ）"]
-    d1["ベースイメージ（OSのファイル群）"]
-    d4 --- d3 --- d2 --- d1
-  end
-```
+![go build の成果物はバイナリ1つで、OS や CA 証明書などは実行するマシン側に必要。docker build の成果物の image は、バイナリに加えてベースイメージ・設定ファイル・メタデータを含む](/images/posts/docker-image/go-build-vs-docker-build.svg)
 
 ## マルチステージビルド
 
@@ -116,68 +78,32 @@ COPY --from=build /app /app
 CMD ["/app"]
 ```
 
-`FROM` が2回出てきます。これが**マルチステージビルド**で、1つの Dockerfile の中で、ビルドする環境と実行する環境を別々の image に分ける書き方です。最終的な image になるのは、最後のステージだけです。
+`FROM` が2回出てきます。これが**マルチステージビルド**で、1つの Dockerfile の中で、ビルドする環境と実行する環境を別々の image に分ける書き方です。最終的な image になるのは、最後のステージだけです。[^multistage]
 
-```mermaid
-flowchart TB
-  subgraph s1["ステージ1: build（golang:1.23）"]
-    direction TB
-    t1["Go ツールチェーン"]
-    t2["ソースコード"]
-    t3["依存モジュール"]
-    t4["/app（ビルド成果物）"]
-    t1 ~~~ t2 ~~~ t3 ~~~ t4
-  end
-  subgraph s2["ステージ2: 最終 image（distroless/static）"]
-    direction TB
-    u1["/app だけ"]
-  end
-  t4 -- "COPY --from=build" --> s2
-```
+![ステージ1には Go ツールチェーン・ソースコード・依存モジュール・/app が入っているが、COPY --from=build で最終 image に渡るのは /app だけ](/images/posts/docker-image/multi-stage-build.svg)
 
-ステージ1の golang image にはツールチェーンやソースコード、依存モジュールが入っていて、サイズは数百 MB になります。ステージ2には、`COPY --from=build` でバイナリだけを持ってきます。`distroless/static` は、シェルもパッケージマネージャも入っていない最小限の image です。
+ステージ1の golang image にはツールチェーンやソースコード、依存モジュールが入っていて、サイズは数百 MB になります。ステージ2には、`COPY --from=build` でバイナリだけを持ってきます。`distroless/static` は、シェルもパッケージマネージャも入っていない最小限の image です。[^distroless]
 
 こうすると image が小さくなるので、pull が速くなり、Pod の起動も速くなります。シェルもコンパイラもソースコードも入っていないので、攻撃に使えるものが少なく、脆弱性スキャンで検出されるものもほとんどありません。
 
-`CGO_ENABLED=0` は、C ライブラリに依存しない静的バイナリを作るための指定です。`distroless/static` には libc すら入っていないので、この指定が必要です。
+`CGO_ENABLED=0` は、C ライブラリに依存しない静的バイナリを作るための指定です。`distroless/static` には libc すら入っていないので、この指定が必要です。[^static]
 
-> distroless にはシェルがないので、`kubectl exec` で中に入ってデバッグすることはできません。必要なときは `kubectl debug` でエフェメラルコンテナを付けるか、`:debug` タグの付いた distroless を使います。
+> distroless にはシェルがないので、`kubectl exec` で中に入ってデバッグすることはできません。必要なときは `kubectl debug` でエフェメラルコンテナを付けるか、`:debug` タグの付いた distroless を使います。[^kdebug][^distroless]
 
 ## go.mod を先に COPY する理由（レイヤーキャッシュ）
 
 ステージ1で `go.mod` と `go.sum` だけを先に `COPY` しているのは、**レイヤーキャッシュ**を効かせるためです。
 
-Docker は1行ごとにレイヤーを作ってキャッシュします。ある行の入力が変わると、その行から下はすべてやり直しになります。
+Docker は1行ごとにレイヤーを作ってキャッシュします。ある行の入力が変わると、その行から下はすべてやり直しになります。[^invalidation]
 
-キャッシュを使えるかどうかの判定基準は、命令によって違います。
+キャッシュを使えるかどうかの判定基準は、命令によって違います。[^invalidation]
 
 - `COPY` は、コピーするファイルの中身のチェックサムで判定する。1バイトでも違えばやり直しになる
 - `RUN` は、直前のレイヤーとコマンド文字列が同じかどうかで判定する。コマンドを実行して結果を比べることはしない
 
 ソースコードを1行だけ直したときの動きを、2つの書き方で比べます。
 
-```mermaid
-flowchart TB
-  subgraph bad["COPY . . を先に書いた場合"]
-    direction TB
-    b1["FROM golang<br/>（キャッシュ）"]
-    b2["WORKDIR<br/>（キャッシュ）"]
-    b3["COPY . .<br/>（再実行）"]
-    b4["RUN go mod<br/>download<br/>（再実行・重い）"]
-    b5["RUN go build<br/>（再実行）"]
-    b1 --> b2 --> b3 --> b4 --> b5
-  end
-  subgraph good["今の順番"]
-    direction TB
-    g1["FROM golang<br/>（キャッシュ）"]
-    g2["WORKDIR<br/>（キャッシュ）"]
-    g3["COPY go.mod<br/>go.sum<br/>（キャッシュ）"]
-    g4["RUN go mod<br/>download<br/>（キャッシュ）"]
-    g5["COPY . .<br/>（再実行）"]
-    g6["RUN go build<br/>（再実行）"]
-    g1 --> g2 --> g3 --> g4 --> g5 --> g6
-  end
-```
+![ソースコードを1行直したとき、今の順番では COPY . . から下だけが再実行される。COPY . . を先に書くと、その下の go mod download も再実行され、毎回依存をダウンロードし直す](/images/posts/docker-image/layer-cache-order.svg)
 
 `COPY . .` を先に書くと、コードを1行直しただけで、毎回すべての依存をダウンロードし直すことになります。依存の定義のように変わりにくいものを上に、ソースコードのように変わりやすいものを下に書くと、キャッシュが効く範囲が広くなります。
 
@@ -187,22 +113,22 @@ flowchart TB
 
 実体は、`RUN go mod download` が作ったレイヤーの中にあります。
 
-`RUN` は、実行前後のファイルシステムの差分をレイヤーとして保存します。`go mod download` はモジュールを `/go/pkg/mod` 以下に保存する（golang image の `GOPATH` は `/go`）ので、このレイヤーには依存のソースコード一式がファイルとして入っています。
+`RUN` は、実行前後のファイルシステムの差分をレイヤーとして保存します。`go mod download` はモジュールを `/go/pkg/mod` 以下に保存する[^gomod]（golang image の `GOPATH` は `/go`[^golang]）ので、このレイヤーには依存のソースコード一式がファイルとして入っています。
 
 キャッシュが効くと、このレイヤーがそのまま再利用されます。ネットワークにはアクセスしません。これは build ステージのレイヤーなので、最終的な image には入りません。
 
 ### レイヤーキャッシュの置き場所
 
-レイヤーやビルドキャッシュは、Docker デーモンのデータ置き場（data-root）に保存されます。
+レイヤーやビルドキャッシュは、Docker デーモンのデータ置き場（data-root）に保存されます。[^daemon]
 
 | 環境 | 場所 |
 | --- | --- |
-| Linux（Docker Engine） | `/var/lib/docker/overlay2/`（レイヤー）、`/var/lib/docker/buildkit/`（ビルドキャッシュ） |
-| containerd image store を使っている場合 | `/var/lib/containerd/` 側 |
-| Mac（Docker Desktop） | 上記のパスは Linux VM の中にある。ホストから見えるのは VM のディスクイメージ（`Docker.raw` など）だけ |
-| buildx の docker-container ドライバ | その BuildKit コンテナのボリューム |
+| Linux（Docker Engine） | `/var/lib/docker/overlay2/`（レイヤー）[^overlay]、`/var/lib/docker/buildkit/`（ビルドキャッシュ） |
+| containerd image store を使っている場合 | `/var/lib/containerd/` 側[^daemon] |
+| Mac（Docker Desktop） | 上記のパスは Linux VM の中にある。ホストから見えるのは VM のディスクイメージ（`Docker.raw` など）だけ[^macfaq] |
+| buildx の docker-container ドライバ | その BuildKit コンテナのボリューム[^dcdriver] |
 
-パスを直接触らなくても、コマンドで確認や削除ができます。
+パスを直接触らなくても、コマンドで確認や削除ができます。[^df][^du][^prune]
 
 ```bash
 # イメージ・コンテナ・ビルドキャッシュの使用量
@@ -219,7 +145,7 @@ docker info | grep -i "root dir"
 
 レイヤーキャッシュは、`go.mod` を1行変えただけでもレイヤーを丸ごと作り直します。そのたびに、すべての依存をダウンロードし直すことになります。
 
-BuildKit の**キャッシュマウント**を使うと、`/go/pkg/mod` はレイヤーの中ではなく、ビルドをまたいで使い回されるキャッシュ領域に置かれます。`go.mod` が変わっても、ダウンロード済みのモジュールは再利用されます。
+BuildKit の**キャッシュマウント**を使うと、`/go/pkg/mod` はレイヤーの中ではなく、ビルドをまたいで使い回されるキャッシュ領域に置かれます。`go.mod` が変わっても、ダウンロード済みのモジュールは再利用されます。[^optimize]
 
 ```dockerfile
 RUN --mount=type=cache,target=/go/pkg/mod \
@@ -229,21 +155,15 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     CGO_ENABLED=0 go build -o /app ./cmd/server
 ```
 
-> CI は毎回まっさらなランナーで動くことが多く、ローカルのようなキャッシュは残っていません。`docker buildx build` の `--cache-from` / `--cache-to`（registry や GitHub Actions のキャッシュ）を使って、レイヤーキャッシュを次の実行に持ち越す必要があります。
+> CI は毎回まっさらなランナーで動くことが多く、ローカルのようなキャッシュは残っていません。`docker buildx build` の `--cache-from` / `--cache-to`（registry や GitHub Actions のキャッシュ）を使って、レイヤーキャッシュを次の実行に持ち越す必要があります。[^optimize][^backends]
 
 ## build から Kubernetes で動くまで
 
 ここまでに出てきたものを、流れに沿って並べるとこうなります。
 
-```mermaid
-flowchart TB
-  A["Dockerfile<br/>作り方のレシピ"] -- "docker build" --> B["image<br/>成果物"]
-  B -- "docker push" --> C["registry<br/>ECR / GCR / Docker Hub"]
-  C -- "pull（kubelet）" --> D["ノード"]
-  D -- "run" --> E["container / Pod"]
-```
+![Dockerfile から docker build で image を作り、docker push で registry に置き、kubelet がノードに pull して container / Pod として動かす](/images/posts/docker-image/build-to-kubernetes.svg)
 
-> `myapp:v1.2` や `:latest` といったタグは、あとから別の image を指すように付け替えられます。本番では、変わることのない `@sha256:…`（ダイジェスト）で固定しておくと、何が動いているのかを確実に把握できます。
+> `myapp:v1.2` や `:latest` といったタグは、あとから別の image を指すように付け替えられます。本番では、変わることのない `@sha256:…`（ダイジェスト）で固定しておくと、何が動いているのかを確実に把握できます。[^digest]
 
 ## Docker Desktop は Mac で何をしているのか
 
@@ -263,8 +183,8 @@ Ubuntu、Alpine、Debian といったディストリビューションの違い�
 
 コンテナは仮想マシンではありません。Linux カーネルの2つの機能を使って動かしている、ただのプロセスです。
 
-- namespaces は、プロセスから見える範囲（プロセス一覧、ファイルシステム、ネットワークなど）を区切る
-- cgroups は、使える CPU やメモリの量を制限する
+- namespaces は、プロセスから見える範囲（プロセス一覧、ファイルシステム、ネットワークなど）を区切る[^ns]
+- cgroups は、使える CPU やメモリの量を制限する[^cg]
 
 image に入っているのはユーザーランドだけで、カーネルはホストのものを共有します。コンテナの中で `/etc/os-release` を見ると Alpine や Debian と表示されますが、`uname -r` を実行すると、どのコンテナでも同じカーネルバージョンが返ってきます。
 
@@ -272,33 +192,13 @@ Go のバイナリが `distroless/static` のようなほぼ空の image で動�
 
 ### macOS には Linux カーネルの機能がない
 
-macOS のカーネルは XNU といい、BSD の流れを汲む、Linux とは別系統のものです。ターミナルで使うコマンドが似ているので Linux の仲間に見えますが、namespaces も cgroups もありません。そのため、Mac ではコンテナを直接動かせません。
+macOS のカーネルは XNU といい、BSD の流れを汲む、Linux とは別系統のものです。[^xnu]ターミナルで使うコマンドが似ているので Linux の仲間に見えますが、namespaces も cgroups もありません。そのため、Mac ではコンテナを直接動かせません。
 
-そこで Docker Desktop は、Linux VM を1つ立ち上げて、その中で Docker を動かしています。
+そこで Docker Desktop は、Linux VM を1つ立ち上げて、その中で Docker を動かしています。[^vmm]
 
-```mermaid
-flowchart TB
-  subgraph mac["macOS（ホスト）"]
-    direction TB
-    subgraph vm["Linux VM（Docker Desktop が起動）"]
-      direction TB
-      dk["dockerd / containerd<br/>/var/lib/docker"]
-      subgraph cs["コンテナ（ただの Linux プロセス）"]
-        direction LR
-        c1["api<br/>distroless"]
-        c2["db<br/>Debian"]
-        c3["cache<br/>Alpine"]
-      end
-      k["Linux カーネル<br/>（全コンテナで共有）"]
-      dk --> cs
-      cs --> k
-    end
-    x["XNU カーネル<br/>（namespaces・cgroups なし）"]
-    vm --> x
-  end
-```
+![macOS の中で Docker Desktop が Linux VM を起動し、その中の dockerd とコンテナが Linux カーネルを共有している。外側の XNU カーネルには namespaces と cgroups がない](/images/posts/docker-image/docker-desktop-mac.svg)
 
-Windows でも理由は同じで、Docker Desktop は WSL2 の Linux VM の上で動いています。
+Windows でも理由は同じで、Docker Desktop は WSL2 の Linux VM の上で動いています。[^wsl]
 
 ### なぜメモリを食うのか
 
@@ -310,8 +210,8 @@ Windows でも理由は同じで、Docker Desktop は WSL2 の Linux VM の上�
 
 対策は次のとおりです。
 
-- Settings → Resources で、Memory の上限を必要な分まで下げる
-- Resource Saver（コンテナが動いていないときに VM を休ませる機能）を有効にする
+- Settings → Resources で、Memory の上限を必要な分まで下げる[^settings]
+- Resource Saver（コンテナが動いていないときに VM を休ませる機能）を有効にする[^saver]
 - 使わないときは Docker Desktop を終了する
 - OrbStack や colima など、同じ VM 方式でより軽いツールを試す
 
@@ -324,3 +224,30 @@ Windows でも理由は同じで、Docker Desktop は WSL2 の Linux VM の上�
 - 依存の実体は `RUN go mod download` のレイヤーの中にあり、Docker の data-root に保存されている
 - コンテナは Linux カーネルの機能を使って動かしているプロセスで、カーネルはホストと共有している
 - macOS には Linux カーネルの機能がないので、Docker Desktop は Linux VM の中で Docker を動かしている
+
+[^layers]: How image layers and the build cache work（Docker Docs） https://docs.docker.com/get-started/docker-concepts/building-images/understanding-image-layers/
+[^storage]: Storage drivers（Docker Docs） https://docs.docker.com/engine/storage/drivers/
+[^multistage]: Multi-stage builds（Docker Docs） https://docs.docker.com/build/building/multi-stage/
+[^distroless]: GoogleContainerTools/distroless（GitHub） https://github.com/GoogleContainerTools/distroless
+[^static]: distroless base/README.md（GitHub） https://github.com/GoogleContainerTools/distroless/blob/main/base/README.md
+[^kdebug]: Debug Running Pods（Kubernetes） https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/
+[^invalidation]: Build cache invalidation（Docker Docs） https://docs.docker.com/build/cache/invalidation/
+[^gomod]: Go Modules Reference（go.dev） https://go.dev/ref/mod
+[^golang]: docker-library/golang の Dockerfile（GitHub） https://github.com/docker-library/golang/blob/master/1.26/trixie/Dockerfile
+[^daemon]: Docker daemon configuration overview（Docker Docs） https://docs.docker.com/engine/daemon/
+[^overlay]: OverlayFS storage driver（Docker Docs） https://docs.docker.com/engine/storage/drivers/overlayfs-driver/
+[^macfaq]: FAQs for Docker Desktop for Mac（Docker Docs） https://docs.docker.com/desktop/troubleshoot-and-support/faqs/macfaqs/
+[^dcdriver]: Docker container driver（Docker Docs） https://docs.docker.com/build/builders/drivers/docker-container/
+[^df]: docker system df（Docker Docs） https://docs.docker.com/reference/cli/docker/system/df/
+[^du]: docker buildx du（Docker Docs） https://docs.docker.com/reference/cli/docker/buildx/du/
+[^prune]: docker builder prune（Docker Docs） https://docs.docker.com/reference/cli/docker/builder/prune/
+[^optimize]: Optimize cache usage in builds（Docker Docs） https://docs.docker.com/build/cache/optimize/
+[^backends]: Cache storage backends（Docker Docs） https://docs.docker.com/build/cache/backends/
+[^digest]: Image digests（Docker Docs） https://docs.docker.com/dhi/core-concepts/digests/
+[^ns]: namespaces(7)（man7.org） https://man7.org/linux/man-pages/man7/namespaces.7.html
+[^cg]: cgroups(7)（man7.org） https://man7.org/linux/man-pages/man7/cgroups.7.html
+[^xnu]: apple-oss-distributions/xnu（GitHub） https://github.com/apple-oss-distributions/xnu
+[^vmm]: Virtual Machine Manager（Docker Docs） https://docs.docker.com/desktop/features/vmm/
+[^wsl]: Docker Desktop WSL 2 backend on Windows（Docker Docs） https://docs.docker.com/desktop/features/wsl/
+[^settings]: Change your Docker Desktop settings（Docker Docs） https://docs.docker.com/desktop/settings-and-maintenance/settings/
+[^saver]: Docker Desktop's Resource Saver mode（Docker Docs） https://docs.docker.com/desktop/use-desktop/resource-saver/

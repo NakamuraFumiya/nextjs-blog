@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="600" viewBox="0 0 480 600" font-family="system-ui, -apple-system, 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif" fill="#4c4f69">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#6c6f85"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="479" height="599" rx="12" fill="#eff1f5" stroke="#bcc0cc"/>
+  <text x="24" y="44" font-size="20" font-weight="700">image は registry 経由でノードに届く</text>
+  <text x="24" y="72" font-size="16" fill="#5c5f77">docker build から Pod が動くまでの流れ</text>
+
+  <g font-size="16" text-anchor="middle">
+    <rect x="110" y="96" width="260" height="56" rx="6" fill="#e6e9ef" stroke="#bcc0cc"/>
+    <text x="240" y="119" font-weight="700">Dockerfile</text>
+    <text x="240" y="141">作り方のレシピ</text>
+
+    <rect x="110" y="192" width="260" height="56" rx="6" fill="#d6e0f5" stroke="#1e66f5"/>
+    <text x="240" y="215" font-weight="700">image</text>
+    <text x="240" y="237">成果物</text>
+
+    <rect x="110" y="288" width="260" height="56" rx="6" fill="#e6e9ef" stroke="#bcc0cc"/>
+    <text x="240" y="311" font-weight="700">registry</text>
+    <text x="240" y="333">ECR / GCR / Docker Hub</text>
+
+    <rect x="110" y="384" width="260" height="56" rx="6" fill="#e6e9ef" stroke="#bcc0cc"/>
+    <text x="240" y="418" font-weight="700">ノード</text>
+
+    <rect x="110" y="480" width="260" height="56" rx="6" fill="#e6e9ef" stroke="#bcc0cc"/>
+    <text x="240" y="514" font-weight="700">container / Pod</text>
+  </g>
+
+  <g stroke="#6c6f85" stroke-width="2" marker-end="url(#arrow)">
+    <line x1="240" y1="154" x2="240" y2="188"/>
+    <line x1="240" y1="250" x2="240" y2="284"/>
+    <line x1="240" y1="346" x2="240" y2="380"/>
+    <line x1="240" y1="442" x2="240" y2="476"/>
+  </g>
+  <g font-size="16">
+    <text x="256" y="177" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">docker build</text>
+    <text x="256" y="273" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">docker push</text>
+    <text x="256" y="369">pull（kubelet）</text>
+    <text x="256" y="465">run</text>
+  </g>
+
+  <text x="24" y="576" font-size="16" fill="#5c5f77">箱が成果物や置き場所、矢印の横がそこで行う操作</text>
+</svg>

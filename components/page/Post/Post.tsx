@@ -137,7 +137,10 @@ const Article = styled.article`
   }
 
   img {
+    display: block;
     max-width: 100%;
+    height: auto;
+    margin: 2rem auto;
   }
 
   table {
@@ -172,6 +175,33 @@ const Article = styled.article`
   .mermaid {
     margin: 1.5rem 0;
     text-align: center;
+  }
+
+  section[data-footnotes] {
+    margin-top: 3rem;
+    border-top: 1px solid var(--ctp-surface1);
+    color: var(--ctp-subtext1);
+    font-size: 0.9em;
+    line-height: 1.7;
+
+    h2 {
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: var(--ctp-subtext1);
+      margin: 1.5rem 0 0.5rem;
+    }
+
+    li {
+      overflow-wrap: anywhere;
+    }
+
+    p {
+      margin: 0.3rem 0;
+    }
+  }
+
+  [data-footnote-backref] {
+    text-decoration: none;
   }
 `;
 

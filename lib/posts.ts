@@ -4,7 +4,7 @@ import matter from "gray-matter";
 import { remark } from "remark";
 import gfm from "remark-gfm";
 import remarkRehype from "remark-rehype";
-import rehypeSanitize from "rehype-sanitize";
+import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import rehypeStringify from "rehype-stringify";
 import { bundledLanguages, codeToHast } from "shiki";
 import type { Element, Root, RootContent } from "hast";
@@ -111,8 +111,13 @@ export const getPostData = async (id: string): Promise<Post> => {
   );
   const processed = await remark()
     .use(gfm)
-    .use(remarkRehype)
-    .use(rehypeSanitize)
+    .use(remarkRehype, {
+      footnoteLabel: "脚注",
+      footnoteBackContent: "\u21a9\ufe0e",
+    })
+    // 脚注の id には remark-rehype が既に user-content- を付けている。サニタイズでさらに
+    // 付けるとリンク先の id とずれて、脚注番号と戻りリンクが飛ばなくなる
+    .use(rehypeSanitize, { ...defaultSchema, clobberPrefix: "" })
     .use(rehypeHighlight)
     .use(rehypeStringify)
     .process(content);

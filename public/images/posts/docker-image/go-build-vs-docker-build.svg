@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="440" viewBox="0 0 480 440" font-family="system-ui, -apple-system, 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif" fill="#4c4f69">
+  <rect x="0.5" y="0.5" width="479" height="439" rx="12" fill="#eff1f5" stroke="#bcc0cc"/>
+  <text x="24" y="44" font-size="20" font-weight="700">image はバイナリと動かす環境をまとめて持つ</text>
+  <text x="24" y="72" font-size="16" fill="#5c5f77">go build の成果物は、環境がマシン側にある前提</text>
+
+  <g font-size="16" text-anchor="middle">
+    <text x="126" y="112" font-weight="700">go build の成果物</text>
+    <rect x="24" y="162" width="204" height="44" rx="6" fill="#d6e0f5" stroke="#1e66f5"/>
+    <text x="126" y="190">app（バイナリ）</text>
+
+    <text x="126" y="246" fill="#5c5f77">実行するマシン側に必要</text>
+    <rect x="24" y="258" width="204" height="126" rx="6" fill="none" stroke="#6c6f85" stroke-dasharray="6 4"/>
+    <text x="126" y="286">OS</text>
+    <text x="126" y="312">CA 証明書</text>
+    <text x="126" y="338">タイムゾーン情報</text>
+    <text x="126" y="364">設定ファイル</text>
+
+    <text x="354" y="112" font-weight="700">docker build の成果物</text>
+    <text x="354" y="134" font-weight="700">（image）</text>
+    <rect x="252" y="150" width="204" height="234" rx="8" fill="none" stroke="#1e66f5"/>
+    <rect x="264" y="162" width="180" height="56" rx="6" fill="#dae7dd" stroke="#40a02b"/>
+    <text x="354" y="185">メタデータ</text>
+    <text x="354" y="207">CMD / ENV / EXPOSE</text>
+    <rect x="264" y="224" width="180" height="40" rx="6" fill="#dae7dd" stroke="#40a02b"/>
+    <text x="354" y="250">設定ファイル</text>
+    <rect x="264" y="270" width="180" height="40" rx="6" fill="#d6e0f5" stroke="#1e66f5"/>
+    <text x="354" y="296">app（バイナリ）</text>
+    <rect x="264" y="316" width="180" height="56" rx="6" fill="#dae7dd" stroke="#40a02b"/>
+    <text x="354" y="339">ベースイメージ</text>
+    <text x="354" y="361">（OS のファイル群）</text>
+  </g>
+
+  <text x="24" y="420" font-size="16" fill="#5c5f77">青がバイナリ、緑が image に一緒に入る環境</text>
+</svg>

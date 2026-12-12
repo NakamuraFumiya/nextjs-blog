@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="488" viewBox="0 0 480 488" font-family="system-ui, -apple-system, 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif" fill="#4c4f69">
+  <rect x="0.5" y="0.5" width="479" height="487" rx="12" fill="#eff1f5" stroke="#bcc0cc"/>
+  <text x="24" y="44" font-size="20" font-weight="700">ファイルを変える命令だけがレイヤーになる</text>
+  <text x="24" y="72" font-size="16" fill="#5c5f77">ENV・EXPOSE・CMD はメタデータとして記録される</text>
+
+  <text x="24" y="108" font-size="16" font-weight="700">レイヤー（読み取り専用）</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">
+    <rect x="24" y="120" width="432" height="52" rx="6" fill="#d6e0f5" stroke="#1e66f5"/>
+    <text x="40" y="152">COPY config.yaml</text>
+    <text x="440" y="152" text-anchor="end">/etc/app/config.yaml</text>
+    <rect x="24" y="176" width="432" height="52" rx="6" fill="#d6e0f5" stroke="#1e66f5"/>
+    <text x="40" y="208">COPY app</text>
+    <text x="440" y="208" text-anchor="end">/app</text>
+    <rect x="24" y="232" width="432" height="52" rx="6" fill="#d6e0f5" stroke="#1e66f5"/>
+    <text x="40" y="264">FROM distroless/static</text>
+  </g>
+  <text x="440" y="264" font-size="16" text-anchor="end">OS の最小ファイル群</text>
+  <text x="24" y="314" font-size="16">上のレイヤーは、下のレイヤーとの差分だけを持つ</text>
+
+  <text x="24" y="356" font-size="16" font-weight="700">メタデータ（レイヤーにならない）</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" text-anchor="middle">
+    <rect x="24" y="368" width="136" height="64" rx="6" fill="none" stroke="#6c6f85" stroke-dasharray="6 4"/>
+    <text x="92" y="394">ENV</text>
+    <text x="92" y="418">PORT=8080</text>
+    <rect x="172" y="368" width="136" height="64" rx="6" fill="none" stroke="#6c6f85" stroke-dasharray="6 4"/>
+    <text x="240" y="394">EXPOSE</text>
+    <text x="240" y="418">8080</text>
+    <rect x="320" y="368" width="136" height="64" rx="6" fill="none" stroke="#6c6f85" stroke-dasharray="6 4"/>
+    <text x="388" y="394">CMD</text>
+    <text x="388" y="418">["/app"]</text>
+  </g>
+
+  <text x="24" y="468" font-size="16" fill="#5c5f77">青の帯がレイヤー、点線の枠がメタデータ</text>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="504" viewBox="0 0 480 504" font-family="system-ui, -apple-system, 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif" fill="#4c4f69">
+  <rect x="0.5" y="0.5" width="479" height="503" rx="12" fill="#eff1f5" stroke="#bcc0cc"/>
+  <text x="24" y="44" font-size="20" font-weight="700">Mac のコンテナは Linux VM の中で動く</text>
+  <text x="24" y="72" font-size="16" fill="#5c5f77">コンテナが共有するのは VM の Linux カーネル</text>
+
+  <rect x="24" y="92" width="432" height="356" rx="10" fill="none" stroke="#1e66f5" stroke-width="2"/>
+  <text x="40" y="120" font-size="16" font-weight="700">macOS（ホスト）</text>
+
+  <rect x="40" y="134" width="400" height="248" rx="8" fill="#e3dbf4" stroke="#8839ef" stroke-width="2"/>
+  <text x="56" y="160" font-size="16" font-weight="700">Linux VM（Docker Desktop が起動）</text>
+
+  <g font-size="16" text-anchor="middle">
+    <rect x="56" y="174" width="368" height="56" rx="6" fill="#eff1f5" stroke="#bcc0cc"/>
+    <text x="240" y="197">dockerd / containerd</text>
+    <text x="240" y="219" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">/var/lib/docker</text>
+  </g>
+
+  <text x="56" y="256" font-size="16">コンテナ（ただの Linux プロセス）</text>
+  <g font-size="16" text-anchor="middle">
+    <rect x="56" y="266" width="112" height="56" rx="6" fill="#eff1f5" stroke="#bcc0cc"/>
+    <text x="112" y="289" font-weight="700">api</text>
+    <text x="112" y="311">distroless</text>
+    <rect x="184" y="266" width="112" height="56" rx="6" fill="#eff1f5" stroke="#bcc0cc"/>
+    <text x="240" y="289" font-weight="700">db</text>
+    <text x="240" y="311">Debian</text>
+    <rect x="312" y="266" width="112" height="56" rx="6" fill="#eff1f5" stroke="#bcc0cc"/>
+    <text x="368" y="289" font-weight="700">cache</text>
+    <text x="368" y="311">Alpine</text>
+
+    <rect x="56" y="326" width="368" height="44" rx="6" fill="#daccf4" stroke="#8839ef"/>
+    <text x="240" y="354">Linux カーネル（全コンテナで共有）</text>
+
+    <rect x="40" y="394" width="400" height="44" rx="6" fill="#dce0e8" stroke="#bcc0cc"/>
+    <text x="240" y="422">XNU カーネル（namespaces・cgroups なし）</text>
+  </g>
+
+  <text x="24" y="482" font-size="16" fill="#5c5f77">青の枠が macOS、紫の枠が Linux VM</text>
+</svg>
