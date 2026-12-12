@@ -116,16 +116,8 @@ const Article = styled.article`
   }
 
   .mermaid {
-    overflow-x: auto;
     margin: 1.5rem 0;
     text-align: center;
-  }
-
-  @media screen and (min-width: 768px) {
-    .mermaid svg {
-      max-width: 100%;
-      height: auto;
-    }
   }
 `;
 
@@ -152,11 +144,7 @@ export const Post = ({ post }: { post: PostData }) => {
       // 図の上にマウスを乗せると mermaid 内部で transition が無いというエラーになる
       import("d3-transition"),
     ]).then(([{ default: mermaid }]) => {
-      mermaid.initialize({
-        startOnLoad: false,
-        theme: "dark",
-        flowchart: { useMaxWidth: false },
-      });
+      mermaid.initialize({ startOnLoad: false, theme: "dark" });
       mermaid.run({ nodes });
     });
   }, [post.contentHtml]);

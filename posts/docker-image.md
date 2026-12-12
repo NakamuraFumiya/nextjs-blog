@@ -36,18 +36,20 @@ CMD ["/app"]
 
 ```mermaid
 flowchart TB
-  subgraph meta["メタデータ（レイヤーにならない）"]
-    m1["ENV PORT=8080"]
-    m2["EXPOSE 8080"]
-    m3["CMD [&quot;/app&quot;]"]
-  end
   subgraph layers["レイヤー（読み取り専用）"]
     direction TB
-    l3["COPY config.yaml → /etc/app/config.yaml"]
+    l3["COPY config.yaml<br/>→ /etc/app/config.yaml"]
     l2["COPY app → /app"]
-    l1["FROM distroless/static → OSの最小ファイル群"]
+    l1["FROM distroless/static<br/>→ OSの最小ファイル群"]
     l3 --- l2 --- l1
   end
+  subgraph meta["メタデータ（レイヤーにならない）"]
+    direction TB
+    m1["ENV<br/>PORT=8080"]
+    m2["EXPOSE<br/>8080"]
+    m3["CMD<br/>[&quot;/app&quot;]"]
+  end
+  layers ~~~ meta
 ```
 
 `COPY` や `RUN` のようにファイルを変更する命令は、レイヤーを1枚積みます。`ENV`・`EXPOSE`・`CMD` はレイヤーを作らず、メタデータとして記録されます。上のレイヤーが持っているのは、下のレイヤーとの差分だけです。
@@ -58,9 +60,9 @@ image そのものが書き換わることはありません。`docker run` す�
 
 ```mermaid
 flowchart TB
-  c1["container 1<br/>書き込み可能レイヤー"]
-  c2["container 2<br/>書き込み可能レイヤー"]
-  c3["container 3<br/>書き込み可能レイヤー"]
+  c1["container 1<br/>書き込み可能<br/>レイヤー"]
+  c2["container 2<br/>書き込み可能<br/>レイヤー"]
+  c3["container 3<br/>書き込み可能<br/>レイヤー"]
   img["image（読み取り専用レイヤー群）"]
   c1 --> img
   c2 --> img
@@ -117,19 +119,20 @@ CMD ["/app"]
 `FROM` が2回出てきます。これが**マルチステージビルド**で、1つの Dockerfile の中で、ビルドする環境と実行する環境を別々の image に分ける書き方です。最終的な image になるのは、最後のステージだけです。
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph s1["ステージ1: build（golang:1.23）"]
     direction TB
     t1["Go ツールチェーン"]
     t2["ソースコード"]
     t3["依存モジュール"]
     t4["/app（ビルド成果物）"]
+    t1 ~~~ t2 ~~~ t3 ~~~ t4
   end
   subgraph s2["ステージ2: 最終 image（distroless/static）"]
     direction TB
     u1["/app だけ"]
   end
-  t4 -- "COPY --from=build" --> u1
+  t4 -- "COPY --from=build" --> s2
 ```
 
 ステージ1の golang image にはツールチェーンやソースコード、依存モジュールが入っていて、サイズは数百 MB になります。ステージ2には、`COPY --from=build` でバイナリだけを持ってきます。`distroless/static` は、シェルもパッケージマネージャも入っていない最小限の image です。
@@ -157,21 +160,21 @@ Docker は1行ごとにレイヤーを作ってキャッシュします。ある
 flowchart TB
   subgraph bad["COPY . . を先に書いた場合"]
     direction TB
-    b1["FROM golang（キャッシュ）"]
-    b2["WORKDIR（キャッシュ）"]
-    b3["COPY . .（再実行）"]
-    b4["RUN go mod download（再実行・重い）"]
-    b5["RUN go build（再実行）"]
+    b1["FROM golang<br/>（キャッシュ）"]
+    b2["WORKDIR<br/>（キャッシュ）"]
+    b3["COPY . .<br/>（再実行）"]
+    b4["RUN go mod<br/>download<br/>（再実行・重い）"]
+    b5["RUN go build<br/>（再実行）"]
     b1 --> b2 --> b3 --> b4 --> b5
   end
   subgraph good["今の順番"]
     direction TB
-    g1["FROM golang（キャッシュ）"]
-    g2["WORKDIR（キャッシュ）"]
-    g3["COPY go.mod go.sum（キャッシュ）"]
-    g4["RUN go mod download（キャッシュ）"]
-    g5["COPY . .（再実行）"]
-    g6["RUN go build（再実行）"]
+    g1["FROM golang<br/>（キャッシュ）"]
+    g2["WORKDIR<br/>（キャッシュ）"]
+    g3["COPY go.mod<br/>go.sum<br/>（キャッシュ）"]
+    g4["RUN go mod<br/>download<br/>（キャッシュ）"]
+    g5["COPY . .<br/>（再実行）"]
+    g6["RUN go build<br/>（再実行）"]
     g1 --> g2 --> g3 --> g4 --> g5 --> g6
   end
 ```
@@ -272,7 +275,9 @@ macOS のカーネルは XNU といい、BSD の流れを汲む、Linux とは�
 ```mermaid
 flowchart TB
   subgraph mac["macOS（ホスト）"]
+    direction TB
     subgraph vm["Linux VM（Docker Desktop が起動）"]
+      direction TB
       dk["dockerd / containerd<br/>/var/lib/docker"]
       subgraph cs["コンテナ（ただの Linux プロセス）"]
         direction LR
@@ -280,11 +285,11 @@ flowchart TB
         c2["db<br/>Debian"]
         c3["cache<br/>Alpine"]
       end
-      k["Linux カーネル（全コンテナで共有）"]
+      k["Linux カーネル<br/>（全コンテナで共有）"]
       dk --> cs
       cs --> k
     end
-    x["XNU カーネル（namespaces・cgroups なし）"]
+    x["XNU カーネル<br/>（namespaces・cgroups なし）"]
     vm --> x
   end
 ```
