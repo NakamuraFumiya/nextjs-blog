@@ -2,10 +2,56 @@ import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
 import { remark } from "remark";
-import html from "remark-html";
 import gfm from "remark-gfm";
+import remarkRehype from "remark-rehype";
+import rehypeSanitize from "rehype-sanitize";
+import rehypeStringify from "rehype-stringify";
+import { bundledLanguages, codeToHast } from "shiki";
+import type { Element, Root, RootContent } from "hast";
 
 const postsDirectory = path.join(process.cwd(), "posts");
+
+const codeTheme = "catppuccin-mocha";
+
+const highlightLanguageOf = (node: RootContent): string | undefined => {
+  if (node.type !== "element" || node.tagName !== "pre") return undefined;
+  const code = node.children[0];
+  if (code?.type !== "element" || code.tagName !== "code") return undefined;
+  const language = (code.properties.className as string[] | undefined)
+    ?.find((name) => name.startsWith("language-"))
+    ?.slice("language-".length);
+  // mermaid はクライアント側で図に描画するため、色付けせず元の code 要素のまま残す
+  if (language === undefined || language === "mermaid") return undefined;
+  return language in bundledLanguages ? language : undefined;
+};
+
+const textOf = (node: Element | RootContent): string =>
+  node.type === "text"
+    ? node.value
+    : "children" in node
+    ? node.children.map(textOf).join("")
+    : "";
+
+const highlightChildren = async (parent: Root | Element): Promise<void> => {
+  parent.children = await Promise.all(
+    parent.children.map(async (child) => {
+      const language = highlightLanguageOf(child);
+      if (language !== undefined) {
+        const highlighted = await codeToHast(
+          textOf(child).replace(/\n$/, ""),
+          { lang: language, theme: codeTheme, rootStyle: false }
+        );
+        return highlighted.children[0] as Element;
+      }
+      if (child.type === "element") await highlightChildren(child);
+      return child;
+    })
+  );
+};
+
+// サニタイズ後に色付けする。先に色付けすると shiki が付けた style 属性が
+// サニタイズで消えるため。入力の生 HTML はこの時点で既に除去済み
+const rehypeHighlight = () => highlightChildren;
 
 export type PostMeta = {
   id: string;
@@ -63,7 +109,13 @@ export const getPostData = async (id: string): Promise<Post> => {
   const { content } = matter(
     fs.readFileSync(path.join(postsDirectory, fileName), "utf8")
   );
-  const processed = await remark().use(gfm).use(html).process(content);
+  const processed = await remark()
+    .use(gfm)
+    .use(remarkRehype)
+    .use(rehypeSanitize)
+    .use(rehypeHighlight)
+    .use(rehypeStringify)
+    .process(content);
   return {
     ...readPostMeta(fileName),
     contentHtml: processed.toString(),
