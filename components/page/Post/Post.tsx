@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import styled from "styled-components";
 import { Header } from "../../functional/Header/Head";
 import { Nav } from "../../ui/Nav/Nav";
@@ -91,21 +92,80 @@ const Article = styled.article`
   img {
     max-width: 100%;
   }
+
+  table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+  }
+
+  th,
+  td {
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 0.5rem 0.9rem;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    color: white;
+    font-weight: 500;
+    background: rgba(0, 0, 0, 0.35);
+    white-space: nowrap;
+  }
+
+  .mermaid {
+    overflow-x: auto;
+    margin: 1.5rem 0;
+    text-align: center;
+  }
 `;
 
-export const Post = ({ post }: { post: PostData }) => (
-  <>
-    <Header title={post.title} />
-    <Nav />
-    <Body>
-      <Title>{post.title}</Title>
-      <PostMetaRow>
-        <PostDate>{post.date}</PostDate>
-        {post.tags.map((tag) => (
-          <TagLink key={tag} tag={tag} />
-        ))}
-      </PostMetaRow>
-      <Article dangerouslySetInnerHTML={{ __html: post.contentHtml }} />
-    </Body>
-  </>
-);
+export const Post = ({ post }: { post: PostData }) => {
+  const articleRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const codes = articleRef.current.querySelectorAll<HTMLElement>(
+      "pre > code.language-mermaid"
+    );
+    if (codes.length === 0) {
+      return;
+    }
+    const nodes = Array.from(codes).map((code) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.textContent = code.textContent;
+      code.parentElement.replaceWith(container);
+      return container;
+    });
+    import("mermaid").then(({ default: mermaid }) => {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: "dark",
+        flowchart: { useMaxWidth: false },
+      });
+      mermaid.run({ nodes });
+    });
+  }, [post.contentHtml]);
+
+  return (
+    <>
+      <Header title={post.title} />
+      <Nav />
+      <Body>
+        <Title>{post.title}</Title>
+        <PostMetaRow>
+          <PostDate>{post.date}</PostDate>
+          {post.tags.map((tag) => (
+            <TagLink key={tag} tag={tag} />
+          ))}
+        </PostMetaRow>
+        <Article
+          ref={articleRef}
+          dangerouslySetInnerHTML={{ __html: post.contentHtml }}
+        />
+      </Body>
+    </>
+  );
+};

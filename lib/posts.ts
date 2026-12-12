@@ -3,6 +3,7 @@ import path from "path";
 import matter from "gray-matter";
 import { remark } from "remark";
 import html from "remark-html";
+import gfm from "remark-gfm";
 
 const postsDirectory = path.join(process.cwd(), "posts");
 
@@ -62,7 +63,7 @@ export const getPostData = async (id: string): Promise<Post> => {
   const { content } = matter(
     fs.readFileSync(path.join(postsDirectory, fileName), "utf8")
   );
-  const processed = await remark().use(html).process(content);
+  const processed = await remark().use(gfm).use(html).process(content);
   return {
     ...readPostMeta(fileName),
     contentHtml: processed.toString(),
