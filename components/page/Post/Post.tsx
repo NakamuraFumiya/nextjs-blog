@@ -144,7 +144,11 @@ export const Post = ({ post }: { post: PostData }) => {
       // 図の上にマウスを乗せると mermaid 内部で transition が無いというエラーになる
       import("d3-transition"),
     ]).then(([{ default: mermaid }]) => {
-      mermaid.initialize({ startOnLoad: false, theme: "dark" });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: "dark",
+        flowchart: { subGraphTitleMargin: { top: 8, bottom: 8 } },
+      });
       mermaid.run({ nodes });
     });
   }, [post.contentHtml]);
